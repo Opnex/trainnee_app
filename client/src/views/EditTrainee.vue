@@ -1,148 +1,204 @@
 <template>
-  <div>
-    <form @submit.prevent="updateTrainee" class="space-y-4">
-      <h2>Edit Trainee</h2>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-sm border-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <router-link to="/" class="text-xl font-semibold text-gray-900 hover:text-indigo-600">
+              Trainee Network
+            </router-link>
+          </div>
+          <div class="flex items-center space-x-4">
+            <router-link 
+              to="/trainees" 
+              class="text-indigo-600 hover:text-indigo-500 px-3 py-2 rounded-md text-sm font-medium"
+            >
+              Back to Trainees
+            </router-link>
+            <button 
+              @click="handleLogout" 
+              class="text-red-600 hover:text-red-500 px-3 py-2 rounded-md text-sm font-medium"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
 
-      <!-- Trainee Name -->
-      <div class="flex flex-col space-y-1">
-        <label for="name" class="text-sm font-normal">Trainee Name:</label>
-        <input
-          type="text"
-          id="name"
-          v-model="form.name"
-          required
-          class="p-2 border border-gray-300 rounded"
-        />
+    <!-- Main Content -->
+    <div class="max-w-2xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Edit Trainee</h1>
+        <p class="text-gray-600">Update trainee information</p>
       </div>
 
-      <!-- Trainee Strength -->
-      <div class="flex flex-col space-y-1">
-        <label for="skill" class="text-sm font-normal"
-          >Trainee Skill (0-100):</label
-        >
-        <input
-          type="number"
-          id="skill"
-          v-model="form.skill"
-          min="0"
-          max="100"
-          required
-          class="p-2 border border-gray-300 rounded"
-        />
+      <!-- Loading State -->
+      <div v-if="loading" class="text-center py-8">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+        <p class="mt-2 text-gray-600">Loading trainee data...</p>
       </div>
 
-      <!-- Trainee Bio -->
-      <div class="flex flex-col space-y-1">
-        <label for="bio" class="text-sm font-normal">Biography:</label>
-        <textarea
-          rows="5"
-          id="bio"
-          v-model="form.bio"
-          required
-          class="p-2 border border-gray-300 rounded resize-none"
-        ></textarea>
-      </div>
+      <!-- Edit Form -->
+      <form v-else @submit.prevent="handleSubmit" class="bg-white shadow-md rounded-lg p-6">
+        <div class="space-y-6">
+          <!-- Name -->
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+            <input
+              id="name"
+              v-model="form.name"
+              type="text"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              placeholder="Enter trainee name"
+            />
+          </div>
 
-      <!-- Select a Training Center -->
-      <div class="flex flex-col space-y-1">
-        <label for="training_center_id" class="text-sm font-normal"
-          >Select a Training Center:</label
-        >
-        <select
-          id="training_center_id"
-          v-model="form.training_center_id"
-          required
-          class="p-2 border border-gray-300 rounded"
-        >
-          <option value="" disabled>Select a Center</option>
-          <option
-            v-for="center in trainingCenters"
-            :key="center.id"
-            :value="center.id"
-          >
-            {{ center.name }}
-          </option>
-        </select>
-      </div>
+          <!-- Skill Level -->
+          <div>
+            <label for="skill" class="block text-sm font-medium text-gray-700">Skill Level (0-100)</label>
+            <input
+              id="skill"
+              v-model="form.skill"
+              type="number"
+              min="0"
+              max="100"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              placeholder="Enter skill level"
+            />
+          </div>
 
-      <!-- Update Button -->
-      <button
-        type="submit"
-        class="w-full px-4 py-2 text-white transition duration-300 ease-in-out bg-blue-400 rounded hover:bg-blue-500"
-      >
-        Update Trainee
-      </button>
+          <!-- Bio -->
+          <div>
+            <label for="bio" class="block text-sm font-medium text-gray-700">Bio</label>
+            <textarea
+              id="bio"
+              v-model="form.bio"
+              rows="4"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              placeholder="Enter trainee bio (minimum 20 characters)"
+            ></textarea>
+          </div>
 
-      <!-- Validation Errors -->
-      <ul v-if="errors.length" class="px-4 py-2 bg-red-100">
-        <li v-for="(error, index) in errors" :key="index" class="my-2">
-          {{ error }}
-        </li>
-      </ul>
-    </form>
+          <!-- Training Center -->
+          <div>
+            <label for="training_center_id" class="block text-sm font-medium text-gray-700">Training Center</label>
+            <select
+              id="training_center_id"
+              v-model="form.training_center_id"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            >
+              <option value="">Select a training center</option>
+              <option v-for="center in trainingCenters" :key="center.id" :value="center.id">
+                {{ center.name }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="flex justify-end space-x-3">
+            <router-link
+              to="/trainees"
+              class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Cancel
+            </router-link>
+            <button
+              type="submit"
+              :disabled="submitting"
+              class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+            >
+              {{ submitting ? 'Updating...' : 'Update Trainee' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
 <script>
-import api from "../services/api.js";
+import api from '@/services/api';
 
 export default {
-  name: "EditTrainee",
-
+  name: 'EditTrainee',
   data() {
     return {
       form: {
-        name: "",
-        skill: "",
-        bio: "",
-        training_center_id: "",
+        name: '',
+        skill: '',
+        bio: '',
+        training_center_id: '',
       },
       trainingCenters: [],
-      errors: [],
+      loading: true,
+      submitting: false,
     };
   },
+  async mounted() {
+    await Promise.all([
+      this.loadTrainingCenters(),
+      this.loadTrainee()
+    ]);
+  },
   methods: {
-    async fetchTrainee() {
-      try {
-        const response = await api.getTraineeById(this.$route.params.id);
-
-        const { name, skill, bio, training_center_id } = response.data.data;
-
-        this.form = { name, skill, bio, training_center_id };
-      } catch (error) {
-        console.error(
-          "Error fetching trainee details:",
-          error.response?.data?.message || error.message
-        );
-      }
-    },
-
-    async fetchTrainingCenters() {
+    async loadTrainingCenters() {
       try {
         const response = await api.getTrainingCenters();
-        this.trainingCenters = response.data;
+        this.trainingCenters = response.data.data;
       } catch (error) {
-        console.error(
-          "Error fetching training centers:",
-          error.response?.data?.message || error.message
-        );
+        console.error('Error loading training centers:', error);
       }
     },
-
-    async updateTrainee() {
+    async loadTrainee() {
       try {
-        await api.updateTrainee(this.$route.params.id, this.form);
-        this.$router.push({ name: "TraineesList" });
+        const traineeId = this.$route.params.id;
+        const response = await api.getTraineeById(traineeId);
+        const trainee = response.data.data;
+        
+        this.form = {
+          name: trainee.name,
+          skill: trainee.skill,
+          bio: trainee.bio,
+          training_center_id: trainee.training_center_id,
+        };
       } catch (error) {
-        this.errors = error.response?.data?.errors || [
-          "An error occurred. Please try again.",
-        ];
+        console.error('Error loading trainee:', error);
+        alert('Failed to load trainee data. Please try again.');
+        this.$router.push('/trainees');
+      } finally {
+        this.loading = false;
       }
     },
-  },
-  mounted() {
-    this.fetchTrainee();
-    this.fetchTrainingCenters();
+    async handleSubmit() {
+      this.submitting = true;
+      try {
+        const traineeId = this.$route.params.id;
+        await api.updateTrainee(traineeId, this.form);
+        this.$router.push('/trainees');
+      } catch (error) {
+        console.error('Error updating trainee:', error);
+        alert('Failed to update trainee. Please try again.');
+      } finally {
+        this.submitting = false;
+      }
+    },
+    async handleLogout() {
+      try {
+        await api.logout();
+      } catch (error) {
+        console.error('Logout error:', error);
+      } finally {
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user');
+        this.$router.push('/login');
+      }
+    },
   },
 };
 </script>

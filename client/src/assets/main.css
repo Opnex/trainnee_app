@@ -1,64 +1,135 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-/* need PostCSS Language Support to remove warnings */
+
+/* Import Google Fonts for better typography */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 body {
-  @apply bg-gray-100 text-gray-700;
-  font-family: "Rubik";
-}
-h1 {
-  @apply text-2xl font-bold text-red-500;
-}
-h2 {
-  @apply text-xl font-bold my-4;
-}
-h3 {
-  @apply text-lg font-bold my-4;
-}
-ul {
-  @apply my-10;
-}
-p {
-  @apply my-2;
+  @apply bg-gradient-to-br from-gray-50 to-gray-100 text-gray-800;
+  font-family: "Inter", sans-serif;
+  line-height: 1.6;
 }
 
-/* header */
+h1 {
+  @apply text-3xl md:text-4xl font-bold bg-gradient-to-r from-red-600 to-red-500 bg-clip-text text-transparent;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  @apply text-2xl font-semibold text-gray-800 mb-6;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  @apply text-xl font-semibold text-gray-700 mb-4;
+}
+
+ul {
+  @apply my-6 space-y-2;
+}
+
+p {
+  @apply my-3 text-gray-600 leading-relaxed;
+}
+
+/* Enhanced header styling */
 header {
-  @apply bg-white;
+  @apply bg-white/80 backdrop-blur-sm border-b border-gray-200/50 shadow-sm sticky top-0 z-50;
 
   nav {
-    @apply flex items-center gap-5 max-w-screen-lg px-12 py-4 mx-auto;
+    @apply flex items-center gap-6 max-w-7xl px-6 lg:px-8 py-4 mx-auto;
   }
+  
   h1 {
-    @apply mr-auto;
+    @apply mr-auto text-2xl font-bold;
   }
 }
 
-/* form elements */
+/* Beautiful form elements */
 form {
-  @apply max-w-screen-sm;
+  @apply max-w-2xl mx-auto;
 }
+
 input,
 select,
 textarea {
-  @apply block w-full mt-2 mb-4 p-2;
+  @apply block w-full mt-2 mb-4 p-3 rounded-lg border border-gray-300 bg-white/50 backdrop-blur-sm focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all duration-200;
 }
 
-/* custom classes */
+input:focus,
+select:focus,
+textarea:focus {
+  @apply outline-none shadow-lg;
+}
+
+/* Enhanced custom classes */
 .container {
-  @apply max-w-screen-lg mx-auto px-12 py-8;
+  @apply max-w-7xl mx-auto px-6 lg:px-8 py-8;
 }
+
 .card {
-  @apply bg-white rounded border border-gray-200 px-3 py-3 my-2 flex justify-between items-center;
+  @apply bg-white/80 backdrop-blur-sm rounded-xl border border-gray-200/50 px-6 py-4 my-3 flex justify-between items-center shadow-sm hover:shadow-md transition-all duration-300 hover:border-red-200;
 }
+
 .highlight {
-  @apply border-l-4 border-l-red-500;
+  @apply border-l-4 border-l-red-500 bg-red-50/50;
 }
+
 .btn {
-  @apply rounded px-3 py-2 bg-gray-200 hover:bg-red-500 hover:text-white;
+  @apply rounded-lg px-6 py-3 font-medium transition-all duration-200 transform hover:scale-105 active:scale-95;
+}
+
+.btn-primary {
+  @apply bg-gradient-to-r from-red-600 to-red-500 text-white shadow-lg hover:shadow-xl hover:from-red-700 hover:to-red-600;
+}
+
+.btn-secondary {
+  @apply bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300;
 }
 
 .btn-edit {
-  @apply rounded px-3 py-2 bg-slate-300 hover:bg-teal-500 hover:text-white;
+  @apply bg-gradient-to-r from-teal-500 to-teal-600 text-white shadow-lg hover:shadow-xl hover:from-teal-600 hover:to-teal-700;
+}
+
+.btn-danger {
+  @apply bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg hover:shadow-xl hover:from-red-600 hover:to-red-700;
+}
+
+/* Additional utility classes */
+.glass-effect {
+  @apply bg-white/80 backdrop-blur-sm border border-gray-200/50;
+}
+
+.text-gradient {
+  @apply bg-gradient-to-r from-red-600 to-red-500 bg-clip-text text-transparent;
+}
+
+.shadow-soft {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Animation classes */
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .container {
+    @apply px-4 py-6;
+  }
+  
+  h1 {
+    @apply text-2xl;
+  }
+  
+  .card {
+    @apply px-4 py-3;
+  }
 }

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Laravel + Vue Authentication API Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Test API Connection</h2>
+        <button onclick="testConnection()">Test Connection</button>
+        <div id="connection-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Test Registration</h2>
+        <input type="text" id="reg-name" placeholder="Name" value="Test User">
+        <input type="email" id="reg-email" placeholder="Email" value="test@example.com">
+        <input type="password" id="reg-password" placeholder="Password" value="password123">
+        <input type="password" id="reg-password-confirm" placeholder="Confirm Password" value="password123">
+        <input type="number" id="reg-skill" placeholder="Skill Level" value="75">
+        <textarea id="reg-bio" placeholder="Bio">This is a test bio for the API test user.</textarea>
+        <select id="reg-training-center">
+            <option value="">Select Training Center</option>
+        </select>
+        <button onclick="testRegistration()">Test Registration</button>
+        <div id="registration-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Test Login</h2>
+        <input type="email" id="login-email" placeholder="Email" value="test@example.com">
+        <input type="password" id="login-password" placeholder="Password" value="password123">
+        <button onclick="testLogin()">Test Login</button>
+        <div id="login-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Test Protected Routes</h2>
+        <button onclick="testGetUser()">Get User Info</button>
+        <button onclick="testGetTrainees()">Get Trainees</button>
+        <button onclick="testLogout()">Test Logout</button>
+        <div id="protected-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let authToken = localStorage.getItem('auth_token');
+
+        async function testConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/test`);
+                const data = await response.json();
+                document.getElementById('connection-result').innerHTML = 
+                    `<div class="success"><h3>✅ Connection Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                document.getElementById('connection-result').innerHTML = 
+                    `<div class="error"><h3>❌ Connection Failed</h3><pre>${error.message}</pre></div>`;
+            }
+        }
+
+        async function loadTrainingCenters() {
+            try {
+                const response = await fetch(`${API_BASE}/training-centers`);
+                const data = await response.json();
+                const select = document.getElementById('reg-training-center');
+                data.data.forEach(center => {
+                    const option = document.createElement('option');
+                    option.value = center.id;
+                    option.textContent = center.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Failed to load training centers:', error);
+            }
+        }
+
+        async function testRegistration() {
+            const formData = {
+                name: document.getElementById('reg-name').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value,
+                password_confirmation: document.getElementById('reg-password-confirm').value,
+                skill: parseInt(document.getElementById('reg-skill').value),
+                bio: document.getElementById('reg-bio').value,
+                training_center_id: document.getElementById('reg-training-center').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.data.token;
+                    localStorage.setItem('auth_token', authToken);
+                    document.getElementById('registration-result').innerHTML = 
+                        `<div class="success"><h3>✅ Registration Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                } else {
+                    document.getElementById('registration-result').innerHTML = 
+                        `<div class="error"><h3>❌ Registration Failed</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                }
+            } catch (error) {
+                document.getElementById('registration-result').innerHTML = 
+                    `<div class="error"><h3>❌ Registration Error</h3><pre>${error.message}</pre></div>`;
+            }
+        }
+
+        async function testLogin() {
+            const formData = {
+                email: document.getElementById('login-email').value,
+                password: document.getElementById('login-password').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.data.token;
+                    localStorage.setItem('auth_token', authToken);
+                    document.getElementById('login-result').innerHTML = 
+                        `<div class="success"><h3>✅ Login Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                } else {
+                    document.getElementById('login-result').innerHTML = 
+                        `<div class="error"><h3>❌ Login Failed</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                }
+            } catch (error) {
+                document.getElementById('login-result').innerHTML = 
+                    `<div class="error"><h3>❌ Login Error</h3><pre>${error.message}</pre></div>`;
+            }
+        }
+
+        async function testGetUser() {
+            if (!authToken) {
+                document.getElementById('protected-result').innerHTML = 
+                    `<div class="error"><h3>❌ No Auth Token</h3><p>Please login first</p></div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/user`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('protected-result').innerHTML = 
+                        `<div class="success"><h3>✅ User Info Retrieved</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                } else {
+                    document.getElementById('protected-result').innerHTML = 
+                        `<div class="error"><h3>❌ Failed to Get User</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                }
+            } catch (error) {
+                document.getElementById('protected-result').innerHTML = 
+                    `<div class="error"><h3>❌ User Info Error</h3><pre>${error.message}</pre></div>`;
+            }
+        }
+
+        async function testGetTrainees() {
+            if (!authToken) {
+                document.getElementById('protected-result').innerHTML = 
+                    `<div class="error"><h3>❌ No Auth Token</h3><p>Please login first</p></div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/trainees`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('protected-result').innerHTML = 
+                        `<div class="success"><h3>✅ Trainees Retrieved</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                } else {
+                    document.getElementById('protected-result').innerHTML = 
+                        `<div class="error"><h3>❌ Failed to Get Trainees</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                }
+            } catch (error) {
+                document.getElementById('protected-result').innerHTML = 
+                    `<div class="error"><h3>❌ Trainees Error</h3><pre>${error.message}</pre></div>`;
+            }
+        }
+
+        async function testLogout() {
+            if (!authToken) {
+                document.getElementById('protected-result').innerHTML = 
+                    `<div class="error"><h3>❌ No Auth Token</h3><p>Please login first</p></div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/logout`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = null;
+                    localStorage.removeItem('auth_token');
+                    document.getElementById('protected-result').innerHTML = 
+                        `<div class="success"><h3>✅ Logout Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                } else {
+                    document.getElementById('protected-result').innerHTML = 
+                        `<div class="error"><h3>❌ Logout Failed</h3><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+                }
+            } catch (error) {
+                document.getElementById('protected-result').innerHTML = 
+                    `<div class="error"><h3>❌ Logout Error</h3><pre>${error.message}</pre></div>`;
+            }
+        }
+
+        // Load training centers on page load
+        window.onload = function() {
+            loadTrainingCenters();
+        };
+    </script>
+</body>
+</html> 

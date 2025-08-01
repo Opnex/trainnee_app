@@ -10,7 +10,7 @@ class TrainingCenter extends Model
     /** @use HasFactory<\Database\Factories\TrainingCenterFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'location', 'description'];
+    protected $fillable = ['name', 'description', 'location'];
 
     public function trainees()
     {

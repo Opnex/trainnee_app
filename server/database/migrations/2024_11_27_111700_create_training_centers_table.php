@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->string('name');
-            $table->text('description');
-            $table->string('location');
+            $table->text('description')->nullable();
+            $table->string('location')->nullable();
         });
     }
 
